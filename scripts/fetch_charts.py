@@ -41,6 +41,13 @@ def gfs():
             if m: J[(k, t)] = (U.format(run, h), m[0][1:])
         m = [x for x in ix if re.search(rf"APCP:surface:0-{h} hour acc|APCP:surface:0-{h//24} day acc", x[0])]
         if m: J[("tp", t)] = (U.format(run, h), m[0][1:])
-    pack("gfs", run, F.pull(J))
+    f = F.pull(J)
+    if run in NEED: f[("tp", run)] = np.zeros((len(F.LAT), len(F.LON)), "f4")  # nothing has fallen yet when the run starts
+    pack("gfs", run, f)
 if __name__ == "__main__":
-    with cf.ThreadPoolExecutor(2) as p: [x.result() for x in [p.submit(ifs), p.submit(gfs)]]
+    bad = 0
+    with cf.ThreadPoolExecutor(2) as p:
+        for n, x in [(f.__name__, p.submit(f)) for f in (ifs, gfs)]:
+            try: x.result()
+            except Exception as e: bad = 1; (F.OUT / f"charts_{n}.npz").unlink(missing_ok=True); print("NOT MADE:", n, repr(e)[:200], flush=True)
+    raise SystemExit(bad)

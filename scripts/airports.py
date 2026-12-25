@@ -1,6 +1,6 @@
 """Read wind, visibility, weather and cloud out of airport forecasts (TAFs) for one calendar day in India.
 decode(raw, day) -> list of rows inside the day: {"k": "start" | "change" | "times" | "maybe", "a": hour, "b": hour (IST), "wind": [from degrees | "VRB", knots, gust | None], "vis": metres, "wx": [codes], "cloud": [[cover, feet]]}
-"start": what holds at midnight. "change": becomes this between a and b. "times": at times between a and b. "maybe": 30 or 40% chance."""
+"start": what holds at midnight, or at hour a if the forecast only begins later that day. "change": becomes this between a and b. "times": at times between a and b. "maybe": 30 or 40% chance."""
 import re, datetime as dt
 IST = dt.timedelta(hours=5.5)
 WIND, VIS, CLOUD = re.compile(r"^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT$"), re.compile(r"^\d{4}$"), re.compile(r"^(FEW|SCT|BKN|OVC)(\d{3})(CB|TCU)?$")
@@ -39,7 +39,7 @@ def decode(raw, day):
             now = {**({"wind": None, "vis": None, "wx": [], "cloud": []} if kind.startswith("FM") else now), **g}
             if z <= lo: start = dict(now)
             else: later.append(("change", a, z, dict(now)))
-    hr = lambda t: round((min(max(t, lo), hi) - lo).total_seconds() / 3600, 2); rows.append({"k": "start", "a": 0, "b": 0, **start})
+    hr = lambda t: round((min(max(t, lo), hi) - lo).total_seconds() / 3600, 2); a0 = hr(when(head[2])); rows.append({"k": "start", "a": a0, "b": a0, **start})
     for k, a, z, g in sorted(later, key=lambda r: (r[1], r[2])):
         if z > lo and a < hi: rows.append({"k": k, "a": hr(a), "b": hr(z), **g})
     return rows, hr(hi), bad

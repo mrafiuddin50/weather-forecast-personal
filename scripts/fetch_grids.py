@@ -1,5 +1,5 @@
 """Download the parts of each global model that cover India for one calendar day (18Z to 18Z, about 23:30 to 23:30 IST).
-usage: fetch_grids.py 20261226   -> data/<day>/grid_<model>.npz and grid_status.json. Picks the newest run that reaches the day."""
+usage: fetch_grids.py 20261226   -> data/<day>/grid_<model>.npz and grid_status.json. Picks the newest run that covers the whole day, so never one that starts after the day has begun."""
 import sys, json, time, datetime as dt, concurrent.futures as cf, pathlib, re
 import numpy as np, requests, eccodes as ec
 DAY = dt.datetime.strptime(sys.argv[1], "%Y%m%d"); ONLY = sys.argv[2].split(",") if len(sys.argv) > 2 else None
@@ -32,7 +32,7 @@ def decode(b):
     a, b_ = np.round(a, 4), np.round(b_, 4)
     return ((1 - a) * ((1 - b_) * v[np.ix_(i, j)] + b_ * v[np.ix_(i, j + 1)]) + a * ((1 - b_) * v[np.ix_(i + 1, j)] + b_ * v[np.ix_(i + 1, j + 1)])).astype("f4")
 def runs(step=6, back=8):
-    r = NOW.replace(minute=0, second=0, microsecond=0); r -= dt.timedelta(hours=r.hour % step)
+    r = min(NOW, T0).replace(minute=0, second=0, microsecond=0); r -= dt.timedelta(hours=r.hour % step)
     return [r - dt.timedelta(hours=step * k) for k in range(back)]
 hrs = lambda r, t: int((t - r).total_seconds() // 3600)
 TIMES = [T0 + dt.timedelta(hours=3 * k) for k in range(9)]
@@ -49,7 +49,7 @@ def gfs():
     U = "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{0:%Y%m%d}/{0:%H}/atmos/gfs.t{0:%H}z.pgrb2.0p25.f{1:03d}"
     run = next(r for r in runs() if get(U.format(r, hrs(r, T1)) + ".idx"))
     H = [T0 + dt.timedelta(hours=k) for k in range(25)]
-    want = {"t2": r"TMP:2 m above", "d2": r"DPT:2 m above", "u10": r"UGRD:10 m above", "v10": r"VGRD:10 m above", "vis": r"VIS:surface", "msl": r"PRMSL", "tcc": r"TCDC:entire atmosphere:\d+ hour fcst", "gust": r"GUST:surface", "sno": r"SNOD:surface", "z500": r"HGT:500 mb", "u500": r"UGRD:500 mb", "v500": r"VGRD:500 mb"}
+    want = {"t2": r"TMP:2 m above", "d2": r"DPT:2 m above", "u10": r"UGRD:10 m above", "v10": r"VGRD:10 m above", "vis": r"VIS:surface", "msl": r"PRMSL", "tcc": r"TCDC:entire atmosphere:(\d+ hour fcst|anl)", "gust": r"GUST:surface", "sno": r"SNOD:surface", "z500": r"HGT:500 mb", "u500": r"UGRD:500 mb", "v500": r"VGRD:500 mb"}
     with cf.ThreadPoolExecutor(16) as p: ix = dict(zip(H, p.map(lambda t: idx_ranges(get(U.format(run, hrs(run, t)) + ".idx").decode()), H)))
     J = {}
     for t in H:
@@ -60,6 +60,7 @@ def gfs():
         m = [x for x in ix[t] if re.search(rf"APCP:surface:0-{h} hour acc|APCP:surface:0-{h//24} day acc", x[0])]
         if m: J[("tp", t)] = (U.format(run, h), m[0][1:])
     f = pull(J); n = lambda k: np.stack([f[(k, t)] for t in H])
+    if run == T0: f[("tp", T0)] = np.zeros_like(f[("t2", T0)])  # nothing has fallen yet when the run starts
     tp = n("tp"); a = {k: n(k) for k in want}; a["t2"] -= 273.15; a["d2"] -= 273.15
     np.savez_compressed(OUT / "grid_gfs_hourly.npz", lat=LAT, lon=LON, times=np.array([t.strftime("%Y-%m-%dT%H:%M") for t in H]), run=run.strftime("%Y-%m-%dT%H:%M"), rain=np.clip(np.diff(tp, axis=0), 0, None), **a)
     return save("gfs", run, t2=a["t2"][::3], u10=a["u10"][::3], v10=a["v10"][::3], msl=a["msl"][::3], rain=np.clip(np.diff(tp[::3], axis=0), 0, None), total=tp[-1] - tp[0], tmin=a["t2"].min(0), tmax=a["t2"].max(0))

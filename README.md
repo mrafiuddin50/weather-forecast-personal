@@ -8,23 +8,31 @@ Pulls the openly available forecasts for India for one day, compares them and bu
 
 Needs Python 3 with `numpy pandas requests eccodes geopandas shapely scipy matplotlib pillow` and the `pdftotext` command.
 
-1. `PY=python3 scripts/run_all.sh 20261226` downloads and compares everything for that day (leave the date out for tomorrow; add `force` after the date to fetch the point forecasts again). Results go in `data/<day>/`.
-2. `python3 scripts/fetch_charts.py 20261226` downloads the fields for the weather charts.
-3. `draw_charts.py` draws them. With `out/charts` as the last value it writes the panels the page uses; run it for `ifs` and `gfs`, times `0` and `1`.
-4. Copy `data/<day>/page.json` next to `page.src.html`, then `python3 build_page.py . <chart style folder>`. The page is `out/index.html`. The chart style folder (chart theme, font, Chart.js and D3) is not in this repository.
-5. `./publish.sh "what changed"` sends the source to `main` and the built page to `gh-pages`.
+1. `PY=python3 scripts/run_all.sh 20261226` downloads and compares everything for that day and writes the text (leave the date out for tomorrow; add `force` after the date to fetch the point forecasts again). Results go in `data/<day>/`. The first run for a day takes about six minutes, because Open-Meteo's free service limits how fast it can be used; later runs take one to two. That service allows 5,000 calls an hour and 10,000 a day; by our count a run uses about 2,900, so run it at most three times a day. A run stopped by the limit carries on where it left off.
+2. `PY=python3 ./make_page.sh data/20261226 <chart style folder>` draws the weather charts and builds `out/index.html`. The chart style folder (chart theme, font, Chart.js and D3) is not in this repository.
+3. Read the page, then `./publish.sh "what changed"` sends the source to `main` and the built page to `gh-pages`.
+
+The page does not update itself. It shows the forecasts from the last time these steps were run.
 
 | Script | What it does |
 |---|---|
 | `fetch_grids.py` | GFS, GEFS, ECMWF IFS, AIFS and ensemble, GEM: only the parts over India, newest run that covers the day |
 | `fetch_official.py` | IMD bulletin and station readings, NDMA alerts, WMO city forecasts, airport forecasts, IITM Delhi air quality, JTWC |
-| `fetch_points.py` | Ten models and CAMS air quality for 81 cities and 555 grid points, through Open-Meteo |
+| `fetch_charts.py` | Pressure, wind, humidity and rain fields for the weather charts, ECMWF and GFS |
+| `fetch_points.py` | Ten models and CAMS air quality for about 95 cities and 555 grid points, through Open-Meteo |
 | `airports.py` | Reads wind, visibility, weather and cloud out of the airport forecasts (TAFs) |
 | `build_data.py` | Compares them; also writes `cities.csv` and `subdivisions.csv` |
+| `chart_facts.py` | Measures the weather charts: troughs, lows, pressure differences, winds, humidity, jet stream |
+| `words.py` | Writes every heading and sentence, the reading of each weather chart and the source table |
+| `draw_charts.py` | Draws the weather charts |
 
-## Before each new day
+## How the text is written
 
-Most numbers in the text update themselves, but the headings and the sentences around them were written for 26 December 2026. Read and rewrite them. IMD can change the layout of its bulletin; `build_data.py` prints any warning line it could not read.
+`words.py` writes all of it from the data, by fixed rules, with no language model. Each sentence rests on a number or a line in IMD's bulletin. A cause is named only when IMD names it. A source that could not be read is listed as missing, and its part of the page says so.
+
+Read the page before you publish it. The rules have been tried on real data for 25 and 26 December 2026 and on made-up monsoon, heat wave, cyclone and missing-data cases, but not yet on real days in other seasons. IMD can change the layout of its bulletin; any warning line that could not be read is shown under the warnings map.
+
+Airport forecasts look about 30 hours ahead, so that part is empty for days further away.
 
 ## Sources and terms
 
