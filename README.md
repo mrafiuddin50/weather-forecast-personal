@@ -19,6 +19,8 @@ On GitHub, open Actions, choose "Update the page", then "Run workflow". It does 
 - With "publish" off, the result and the logs go to the branch `actions-test-output`, and the live page is not touched.
 - With "publish" on, the page goes live only if `check_ready.py` finds it complete. Otherwise the page already online stays.
 
+IMD's bulletin does not answer GitHub's computers. The page then takes the warnings from IMD's regional warning map and says so; it has no rain table, no IMD analysis and no temperature outlook in that case. Runs on a computer in India get the full bulletin.
+
 There is no schedule: the page changes only when someone runs one of these. The chart style files are taken from the page that is already online (`unpack_style.py`). `seed/` holds region shapes and city places, used only when IMD's or WMO's own cannot be read.
 
 | Script | What it does |

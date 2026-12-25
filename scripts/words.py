@@ -64,7 +64,7 @@ def zones(ids):
 
 def write(P):
     D = dt.datetime.strptime(P["day"], "%Y-%m-%d"); B = D - dt.timedelta(days=1); got = utc(P["fetched"]) + IST; m = D.month; day, before = dm(D), dm(B); wd = f"{D:%A}"; T = P["text"] = {}; F = P["focus"] = {}
-    gotday = "that day" if got.date() == D.date() else dm(got); S = {s["id"]: s for s in P["sub"]}; nm = lambda s: s["name"]; imd = P["imd"]; ok_imd = bool(imd["issued"]); miss = P.get("missing", {}); nmod = len(P["models"]); tens = num(nmod)
+    gotday = "that day" if got.date() == D.date() else dm(got); S = {s["id"]: s for s in P["sub"]}; nm = lambda s: s["name"]; imd = P["imd"]; ok_imd = bool(imd["issued"]); bymap = imd.get("by") == "map"; miss = P.get("missing", {}); nmod = len(P["models"]); tens = num(nmod)
     T["title"] = f"India weather, {day} {D.year}"; T["top"] = f"India weather, {wd} {day} {D.year}"; T["day"] = day; T["describe"] = f"Forecast analysis for India on {day} {D.year} from global weather models, IMD warnings, airport forecasts and air quality models"
     # ---------------- rain ----------------
     R = []
@@ -87,7 +87,7 @@ def write(P):
     if ok_imd and hv:
         top = W(hv[0], "rain")[0]; same = [LN.get(s["id"], nm(s)) for s in hv if W(s, "rain")[0][1] == top[1]]; low = [LN.get(s["id"], nm(s)) for s in hv if W(s, "rain")[0][1] < top[1]]
         wt = top[0]; t.append(f"IMD warns of {wt[0].lower() + wt[1:]}{' at ' + top[2] if top[2] else ''} in {places(same, 5)}" + (f", and of heavy rain in {places(low, 5)}." if low else "."))
-    elif ok_imd: t.append("IMD's bulletin has no heavy rain or snow warning for this day.")
+    elif ok_imd: t.append(f"IMD's {'warning map' if bymap else 'bulletin'} has no heavy rain or snow warning for this day.")
     if sn is not None and sn >= 5 and main["med"] >= 1: t.append(f"In ECMWF's run about {sn:.0f}% of the total in {name} falls as snow.")
     T["t-rain"] = " ".join(t)
     split = sorted([r for r in R if r["hi"] >= 10 and r["lo"] < 5 and r["hi"] - r["lo"] >= 10], key=lambda r: -(r["hi"] - r["lo"])); c = split[0] if split else None
@@ -97,7 +97,8 @@ def write(P):
         t = f"{g(hi, cn + ' 10 mm or more on average', cn + ' 10 mm or more on average')}. {g(lo, 'it less than 5 mm', 'it less than 5 mm')}."
         if ok_imd:
             extra = [w[0][0].lower() + w[0][1:] for w in c["s"]["warn"] if w[3] in ("rain", "storm")]; tab = f"its table expects {COVER[cv]}" if cv else ""; wtx = f"it warns of {lst(extra)}" if extra else ""; both = " and ".join(x for x in (tab, wtx) if x)
-            if both: t += (" IMD is closer to the wetter group: " if cv in ("FWS", "WS") or cw else " IMD is closer to the drier group: " if cv in ("DRY", "ISOL") and not cw else " IMD falls between them: ") + both + "."
+            if both and bymap: t += f" IMD warns of {lst(extra)} there."
+            elif both: t += (" IMD is closer to the wetter group: " if cv in ("FWS", "WS") or cw else " IMD is closer to the drier group: " if cv in ("DRY", "ISOL") and not cw else " IMD falls between them: ") + both + "."
         T["t-split"] = t
     else:
         w = max(R, key=lambda r: r["hi"] - r["lo"]); T["h-split"] = "The models broadly agree on where it rains"; T["t-split"] = "Every model keeps every region nearly dry on average: none differs from another by more than 2 mm." if w["hi"] < 2 else f"In no region do some models give 10 mm or more while others give less than 5 mm. The widest gap is over {nm(w['s'])}, from {n1(w['lo'])} to {n1(w['hi'])} mm."
@@ -159,9 +160,9 @@ def write(P):
             head = "What the weather charts mean" if len(have) < 2 or not any(tr) else "The weather charts: " + ("same large pattern in both models" if same else "the two models differ on the large pattern") + (f", different moisture over {wet}" if wet else "")
         T["h-charts"] = head; T["t-charts"] = (T["t-charts"] + " " + t2).strip()
     # ---------------- IMD warnings ----------------
-    T["h-imd"] = f"What IMD has warned of for {day}"; iss = utc(imd["issued"]) if ok_imd else None; T["unread"] = ("Also in the bulletin, but not on the map: " + "; ".join(P["unread_warnings"]) + ".") if P["unread_warnings"] else ""
+    T["h-imd"] = f"What IMD has warned of for {day}"; iss = utc(imd["issued"]) if ok_imd else None; T["unread"] = (("Codes on IMD's map that we could not read: " if bymap else "Also in the bulletin, but not on the map: ") + "; ".join(P["unread_warnings"]) + ".") if P["unread_warnings"] else ""
     if ok_imd:
-        t = [f"From the national bulletin issued at {iss:%H:%M} IST on {dm(iss)}."]; groups = {}
+        t = [f"From IMD's regional warning map of {dm(iss)}, because its bulletin could not be reached. The map gives no rain table and does not say how widespread each warning is." if bymap else f"From the national bulletin issued at {iss:%H:%M} IST on {dm(iss)}."]; groups = {}
         for s in P["sub"]:
             for w in s["warn"]: groups.setdefault((w[1], w[0].split(" with gusts")[0].replace(" or snow", ""), w[3]), []).append(LN.get(s["id"], nm(s)))
         for (sv, w, _), L in sorted(groups.items(), key=lambda q: -q[0][0]):
@@ -274,7 +275,9 @@ def write(P):
     # ---------------- sources ----------------
     old = lambda d: "old" if d < got - IST - dt.timedelta(hours=36) else "ok"; gz = P["grid_status"]; z = lambda s: "Not known" if not s else f"{utc(s).day} {MON[utc(s).month - 1][:3]}, {utc(s):%H:%M} UTC"; sd = lambda d: f"{d.day} {MON[d.month - 1][:3]}"; bad = lambda n, w: [n, w, "–", "bad"]; V = []
     def add(good, n, w, when, st, url): V.append([n, w, when, st, url] if good else [n, w, "Could not be read", "bad", url])
-    add(ok_imd, "IMD national bulletin", "Warnings and rain by region", f"{sd(iss)}, {iss:%H:%M} IST" if ok_imd else "", old(iss - IST) if ok_imd else "", "https://mausam.imd.gov.in/responsive/all_india_forcast_bulletin.php"); add(P["alerts"] is not None, "NDMA SACHET", "Disaster alerts", "Live", "ok", "https://sachet.ndma.gov.in/")
+    add(ok_imd and not bymap, "IMD national bulletin", "Warnings and rain by region", f"{sd(iss)}, {iss:%H:%M} IST" if ok_imd else "", old(iss - IST) if ok_imd else "", "https://mausam.imd.gov.in/responsive/all_india_forcast_bulletin.php");
+    if bymap: add(True, "IMD regional warning map", "Warnings by region", sd(iss), "ok", "https://mausam.imd.gov.in/responsive/subDivisionWiseWarningGIS.php")
+    add(P["alerts"] is not None, "NDMA SACHET", "Disaster alerts", "Live", "ok", "https://sachet.ndma.gov.in/")
     ai = max((utc(v["issued"]) for v in A.values()), default=None); V.append(["Indian airport forecasts and reports", "Visibility, weather, cloud and wind", f"{sd(ai)}, {ai:%H:%M} UTC", old(ai), "https://aviationweather.gov/data/api/"] if ai else ["Indian airport forecasts and reports", "Visibility, weather, cloud and wind", "None reaches this day" if "airport forecasts" not in miss else "Could not be read", "bad", "https://aviationweather.gov/data/api/"])
     V.append(["IMD station readings", "Morning minimums" + ("" if P["check"] else f" ({P['synop']} stations, too few for a check)"), f"{sd(B)}, 03:00 UTC", "ok", "https://mausam.imd.gov.in/"] if P["synop"] else ["IMD station readings", "Morning minimums", f"None for {sd(B)}", "bad", "https://mausam.imd.gov.in/"])
     wi = sorted(utc(x) for x in P["wmo_issued"] if x and x[:2] == "20"); V.append(["IMD city forecasts, through WMO", f"City minimum and maximum, {mo} averages", f"Mostly {sd(wi[len(wi) // 2])}" if wi else "None reaches this day", old(wi[len(wi) // 2]) if wi else "bad", "https://worldweather.wmo.int/en/country.html?countryCode=66"])

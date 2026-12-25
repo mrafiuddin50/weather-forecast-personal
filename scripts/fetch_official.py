@@ -45,6 +45,14 @@ def bulletin():
     def analysis(): return [x.strip() for x in re.split("❖", re.search(rf"Meteorological Analysis(.*?)\d+{TH} \w+ \(Day 1\)", one)[1])[1:9]]
     return {"issued": issued.strftime("%Y-%m-%dT%H:%M"), "day": n, "items": items, "cover": part("IMD rain table", cover, {}), "temperature": temp}, part("IMD analysis", analysis, [])
 R["imd"], R["analysis"] = part("IMD bulletin", bulletin, ({"issued": None, "day": None, "items": [], "cover": {}, "temperature": []}, []))
+# IMD's regional warning map holds the same warnings as the bulletin, as number codes. Compared on 25 December 2026 for three days and 36 regions: 105 of 108 had the
+# same kinds of warning, and column Day_1 was 25 December although "Date" said the 24th (midnight in India is the evening before in UTC). Used only when the bulletin cannot be read.
+def warning_map():
+    q = [x["properties"] for x in J("subdiv.json")["features"]]; first = dt.datetime.strptime(max(x["Date"] for x in q)[:10], "%Y-%m-%d") + dt.timedelta(days=1)
+    n = (DAY - first).days + 1; age = ((dt.datetime.utcnow() + dt.timedelta(hours=5.5)).date() - first.date()).days
+    if not 0 <= age <= 1 or not 1 <= n <= 7: raise ValueError(f"the map starts on {first:%d %B}, {age} days ago")
+    return {"issued": f"{first:%Y-%m-%d}T08:00", "day": n, "items": [], "cover": {}, "temperature": [], "by": "map", "codes": {x["SUBDIV"]: [c.strip() for c in (x[f"Day_{n}"] or "1").split(",") if c.strip()] for x in q}}
+if not R["imd"]["issued"]: R["imd"] = part("IMD regional warning map", warning_map) or R["imd"]
 # region shapes do not change, so an earlier day's will do
 g = part("IMD region shapes", lambda: J("subdiv.json")) or json.loads(last("subdivisions.geojson").read_text()); (OUT / "subdivisions.geojson").write_text(json.dumps(g)); R["subdiv_layer_date"] = max(f["properties"]["updat"] for f in g["features"])
 def stations():

@@ -25,6 +25,14 @@ for it in off["imd"]["items"]:
     if not h or not w: unk.append(it); continue
     pl = re.search(r"\b(?:at|in) ((?:isolated|a few|few|many|most)(?: to (?:isolated|a few|few|many|most))? (?:places|pockets|parts))", it); gu = re.search(r"gusting to (\d+)", it)
     for s in w: warn[s].append([h[1] + (" or snow" if h[1] in ("Heavy to very heavy rain", "Heavy rain") and s in SNOWY and DAY.month in (10, 11, 12, 1, 2, 3, 4) else "") + (f" with gusts to {gu[1]} km/h" if gu else ""), h[2], pl[1].replace("few places", "a few places").replace("a a ", "a ") if pl else "", h[3]])
+# IMD's own key to its map codes: mausam.imd.gov.in/responsive/subDivisionWiseWarningGIS.php
+CODE = {"2": ("Heavy rain", 2, "rain"), "3": ("Heavy snow", 2, "rain"), "16": ("Heavy to very heavy rain", 3, "rain"), "17": ("Extremely heavy rain", 4, "rain"), "5": ("Hail", 2, "storm"), "6": ("Dust storm", 2, "wind"), "7": ("Dust-raising winds", 2, "wind"), "8": ("Strong wind", 2, "wind"), "9": ("Heat wave", 2, "heat"), "91": ("Severe heat wave", 3, "heat"), "10": ("Hot day", 1, "heat"), "11": ("Warm night", 1, "heat"), "18": ("Hot and humid weather", 1, "heat"),
+        "12": ("Cold wave", 2, "cold"), "121": ("Severe cold wave", 3, "cold"), "13": ("Cold day", 1, "cold"), "131": ("Severe cold day", 3, "cold"), "14": ("Ground frost", 1, "cold"), "15": ("Fog", 1, "fog"), "151": ("Dense fog", 1, "fog"), "152": ("Very dense fog", 3, "fog")} | {c: ("Thunderstorm", 2, "storm") for c in ("4", "41", "42", "43", "44", "45", "46")}
+for s, cs in off["imd"].get("codes", {}).items():
+    for c in cs:
+        if c == "1": continue
+        if c not in CODE or s not in warn: unk.append(f"code {c} for {s}"); continue
+        n_, v_, k_ = CODE[c]; warn[s].append([n_ + (" or snow" if c in ("2", "16") and s in SNOWY and DAY.month in (10, 11, 12, 1, 2, 3, 4) else ""), v_, "", k_])
 P["unread_warnings"] = unk; cov = {s: next((v for k, v in off["imd"]["cover"].items() if COV.get(s, s.upper()) in k), None) for s in warn}
 # ---- rain by subdivision ----
 lo, la = np.meshgrid(np.arange(66, 99.01, .25), np.arange(5, 38.01, .25)); wt = np.cos(np.deg2rad(la)); G = {n: np.load(O / f"grid_{n}.npz") for n in ("gfs", "ifs", "aifs", "gem", "ens", "gefs") if gs.get(n, {}).get("ok") and (O / f"grid_{n}.npz").exists()}; DET = [n for n in ("ifs", "aifs", "gfs", "gem") if n in G]; MAP = [n for n in ("ifs", "gfs", "gem") if n in G]

@@ -14,7 +14,8 @@ full = sum(sum(x is not None for x in s.get("rain") or []) >= 8 for s in P["sub"
 if full < 30: bad.append(f"only {full} regions have rain from eight or more models")
 if len(P["cities"]) < 75: bad.append(f"only {len(P['cities'])} cities")
 if sum(c["maxm"] is None for c in P["cities"]) > 5: bad.append("temperatures are missing for many cities")
-if not P["imd"]["issued"]: bad.append("IMD's bulletin could not be read")
+if P["imd"].get("by") == "map": note.append("IMD's warnings are from its regional map, not the bulletin")
+if not P["imd"]["issued"]: bad.append("IMD's warnings could not be read")
 else:
     h = (dt.datetime.strptime(P["fetched"][:16], "%Y-%m-%dT%H:%M") + dt.timedelta(hours=5.5) - dt.datetime.strptime(P["imd"]["issued"][:16], "%Y-%m-%dT%H:%M")).total_seconds() / 3600
     if h > 30: bad.append(f"IMD's bulletin is {h:.0f} hours old")
