@@ -12,7 +12,14 @@ Needs Python 3 with `numpy pandas requests eccodes geopandas shapely scipy matpl
 2. `PY=python3 ./make_page.sh data/20261226 <chart style folder>` draws the weather charts and builds `out/index.html`. The chart style folder (chart theme, font, Chart.js and D3) is not in this repository.
 3. Read the page, then `./publish.sh "what changed"` sends the source to `main` and the built page to `gh-pages`.
 
-The page does not update itself. It shows the forecasts from the last time these steps were run.
+### From GitHub, without this computer
+
+On GitHub, open Actions, choose "Update the page", then "Run workflow". It does steps 1 to 3 on GitHub's computers. Leave the day empty for tomorrow.
+
+- With "publish" off, the result and the logs go to the branch `actions-test-output`, and the live page is not touched.
+- With "publish" on, the page goes live only if `check_ready.py` finds it complete. Otherwise the page already online stays.
+
+There is no schedule: the page changes only when someone runs one of these. The chart style files are taken from the page that is already online (`unpack_style.py`). `seed/` holds region shapes and city places, used only when IMD's or WMO's own cannot be read.
 
 | Script | What it does |
 |---|---|

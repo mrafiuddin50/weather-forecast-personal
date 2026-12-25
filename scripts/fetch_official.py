@@ -9,14 +9,19 @@ SRC = {"bulletin.pdf": "https://city.imd.gov.in/mausam_admin/api/v1/latest/nwfc/
        "metar.json": "https://aviationweather.gov/api/data/metar?bbox=6,68,37,98&format=json&hours=14", "iitm_delhi.html": "https://ews.tropmet.res.in/10_days_forecast.php", "jtwc.txt": "https://www.metoc.navy.mil/jtwc/products/abioweb.txt",
        "wmo_list.txt": "https://worldweather.wmo.int/en/json/full_city_list.txt"}
 def get(k, url=None):
-    for n in range(3):
+    for n in range(2 if k == "bulletin.pdf" else 3):
         try:
-            r = S.get(url or SRC[k], timeout=50); r.raise_for_status(); (RAW / k).write_bytes(r.content); return k, len(r.content)
+            r = S.get(url or SRC[k], timeout=(12, 50)); r.raise_for_status(); (RAW / k).write_bytes(r.content); return k, len(r.content)
         except Exception as e: err = repr(e)[:160]; time.sleep(2)
     return k, err
+def bulletin_from_page():  # IMD's bulletin page links to the same PDF on another IMD address
+    p = "https://mausam.imd.gov.in/responsive/all_india_forcast_bulletin.php"; k, n = get("bulletin.html", p)
+    if not isinstance(n, int): return n
+    m = re.search(r'href=["\'](?:\.\./)?/?(backend/assets/aiwfb_pdf/[\w-]+\.pdf)', (RAW / k).read_text("utf8", "ignore")); return get("bulletin.pdf", "https://mausam.imd.gov.in/" + m[1])[1] if m else "no link to the bulletin on IMD's page"
 st = {}
 with cf.ThreadPoolExecutor(12) as p:
     for k, r in p.map(get, SRC): st[k] = {"ok": isinstance(r, int), "note": r}
+if not st["bulletin.pdf"]["ok"]: n = bulletin_from_page(); st["bulletin.pdf"] = {"ok": isinstance(n, int), "note": n if isinstance(n, int) else f"{st['bulletin.pdf']['note']}; second address: {n}"}; print("bulletin from IMD's page:", n)
 J = lambda k: json.loads((RAW / k).read_text("utf8")); R = {}
 miss = {}; TH = r"(?:st|nd|rd|th)"
 def part(name, f, other=None):

@@ -67,7 +67,7 @@ jobs:
       - name: Draw the charts and build the page
         run: |
           python scripts/unpack_style.py live/index.html page.src.html "$RUNNER_TEMP/style"
-          bash make_page.sh "data/$D" "$RUNNER_TEMP/style"
+          set -o pipefail; bash make_page.sh "data/$D" "$RUNNER_TEMP/style" 2>&1 | tee "data/$D/draw.log"
       - name: Check that the page is complete
         run: python scripts/check_ready.py "$D"
       - name: Keep the result of a test

@@ -7,7 +7,12 @@ OUT = pathlib.Path(__file__).resolve().parents[1] / "data" / sys.argv[1]; OUT.mk
 T0, T1 = DAY - dt.timedelta(hours=6), DAY + dt.timedelta(hours=18)
 LAT, LON = np.arange(5, 38.01, .25), np.arange(66, 99.01, .25); NOW = dt.datetime.utcnow()
 S = requests.Session(); S.headers["User-Agent"] = "forecast-research-client/1.0"; S.mount("https://", requests.adapters.HTTPAdapter(pool_maxsize=48))
+ECMWF, COPY = "https://data.ecmwf.int/forecasts/", "https://storage.googleapis.com/ecmwf-open-data/"  # the same open data; ECMWF's own server is often overloaded just after a run comes out
 def get(url, rng=None, tries=4):
+    if url.startswith(ECMWF):
+        try: b = get(url.replace(ECMWF, COPY), rng, 2)
+        except IOError: b = None
+        if b: return b
     for k in range(tries):
         try:
             r = S.get(url, headers={"Range": f"bytes={rng[0]}-{rng[1]}"} if rng else {}, timeout=60)
