@@ -10,7 +10,7 @@ def ask(url, par, cost):
     spent.append((time.time(), cost))
     for k in range(5):
         r = S.get(url, params=par, timeout=90)
-        if r.status_code == 429 and "Hourly" in r.text and not waited:  # the limit goes by internet address, and GitHub's machines share theirs with other people
+        if r.status_code == 429 and "Hourly" in r.text and not waited:  # the limit goes by internet address, which can be shared with other people
             waited.append(1); s = 3600 - time.time() % 3600 + 60; print(f"hourly limit reached, waiting {s / 60:.0f} minutes for the next hour", flush=True); time.sleep(s); spent.append((time.time(), cost)); r = S.get(url, params=par, timeout=90)
         if r.status_code == 200: j = r.json(); return j if isinstance(j, list) else [j]
         if r.status_code == 429 and any(w in r.text for w in ("Hourly", "Daily", "Monthly")): raise IOError("Open-Meteo's free limit is used up: " + r.text[:200])

@@ -12,18 +12,11 @@ Needs Python 3 with `numpy pandas requests eccodes geopandas shapely scipy matpl
 2. `PY=python3 ./make_page.sh data/20261226 <chart style folder>` draws the weather charts and builds `out/index.html`. The chart style folder (chart theme, font, Chart.js and D3) is not in this repository.
 3. Read the page, then `./publish.sh "what changed"` sends the source to `main` and the built page to `gh-pages`.
 
-### From GitHub, without this computer
+There is no schedule: the page changes only when someone runs these steps. `check_ready.py 20261226` says whether anything essential is missing, and `unpack_style.py` takes the chart style files back out of a page that is already built.
 
-On GitHub, open Actions, choose "Update the page", then "Run workflow". It does steps 1 to 3 on GitHub's computers. Leave the day empty for tomorrow.
-
-- With "publish" off, the result and the logs go to the branch `actions-test-output`, and the live page is not touched.
-- With "publish" on, the page goes live only if `check_ready.py` finds it complete. Otherwise the page already online stays.
-
-IMD's bulletin does not answer GitHub's computers. The page then takes the warnings from IMD's regional warning map and says so; it has no rain table, no IMD analysis and no temperature outlook in that case. The map can lag the bulletin: on 25 December 2026 it did not yet show the changes in the 14:00 bulletin ten minutes after that was issued. GitHub's computers share internet addresses with other users, so the hourly limit of Open-Meteo can be used up by others; the run then takes up to an hour longer.
+IMD's bulletin answers computers in India, but did not answer some abroad. When it cannot be read, the page takes the warnings from IMD's regional warning map and says so; it then has no rain table, no IMD analysis and no temperature outlook. The map can lag the bulletin: on 25 December 2026 it did not yet show the changes in the 14:00 bulletin almost 20 minutes later.
 
 IMD's 14:00 bulletin carries its rain table as a picture, so a page built from it has no rain table. The 08:20 one has it as text.
-
-There is no schedule: the page changes only when someone runs one of these. The chart style files are taken from the page that is already online (`unpack_style.py`). `seed/` holds region shapes and city places, used only when IMD's or WMO's own cannot be read.
 
 | Script | What it does |
 |---|---|

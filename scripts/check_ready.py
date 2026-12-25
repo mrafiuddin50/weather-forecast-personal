@@ -28,5 +28,4 @@ if not page.exists() or page.stat().st_size < 1_500_000 or P["text"]["title"] no
 note += [f"{k}: {v.get('why', 'failed')}" for k, v in P["grid_status"].items() if not v.get("ok")] + [f"not read: {k}" for k in P.get("missing") or {}] + [f"IMD line not understood: {x}" for x in P["unread_warnings"]]
 t = [("NOT READY: " + "; ".join(bad)) if bad else f"READY: {P['text']['title']}. {P['text']['h1']}"] + ["also: " + x for x in note]
 (O / "ready.txt").write_text("\n".join(t), "utf8"); print(*t, sep="\n")
-if os.environ.get("GITHUB_STEP_SUMMARY"): open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8").write("\n\n".join(t) + "\n")
 sys.exit(1 if bad else 0)
