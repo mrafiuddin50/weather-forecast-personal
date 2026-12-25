@@ -85,8 +85,10 @@ def write(P):
     if p64 is not None and main["med"] >= 1: t.append(f"In ECMWF's ensemble, {p64:.0f}% of runs pass 64.5 mm somewhere in the region" + (f" and {p115:.0f}% pass 115.6 mm." if p115 else "."))
     hv = sorted([s for s in P["sub"] if W(s, "rain")], key=lambda s: (-W(s, "rain")[0][1], s["id"] != ms["id"]))
     if ok_imd and hv:
-        top = W(hv[0], "rain")[0]; same = [LN.get(s["id"], nm(s)) for s in hv if W(s, "rain")[0][1] == top[1]]; low = [LN.get(s["id"], nm(s)) for s in hv if W(s, "rain")[0][1] < top[1]]
-        wt = top[0]; t.append(f"IMD warns of {wt[0].lower() + wt[1:]}{' at ' + top[2] if top[2] else ''} in {places(same, 5)}" + (f", and of heavy rain in {places(low, 5)}." if low else "."))
+        top = W(hv[0], "rain")[0][1]; hi_, lo_ = {}, {}
+        for s in hv: w = W(s, "rain")[0]; (hi_ if w[1] == top else lo_).setdefault((w[0][0].lower() + w[0][1:], w[2] if w[1] == top else ""), []).append(LN.get(s["id"], nm(s)))
+        say = lambda G: "; ".join(f"{n}{' at ' + p if p else ''} in {places(L, 5)}" for (n, p), L in G.items()) if len(G) > 2 else " and ".join(f"{n}{' at ' + p if p else ''} in {places(L, 5)}" for (n, p), L in G.items())
+        t.append(f"IMD warns of {say(hi_)}" + (f", and of {say(lo_)}." if lo_ else "."))
     elif ok_imd: t.append(f"IMD's {'warning map' if bymap else 'bulletin'} has no heavy rain or snow warning for this day.")
     if sn is not None and sn >= 5 and main["med"] >= 1: t.append(f"In ECMWF's run about {sn:.0f}% of the total in {name} falls as snow.")
     T["t-rain"] = " ".join(t)

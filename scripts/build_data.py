@@ -2,7 +2,7 @@
 usage: build_data.py 20261226   -> data/<day>/page.json (+ comparison.csv, cities.csv)"""
 import sys, json, re, gzip, base64, pathlib, datetime as dt, warnings, numpy as np, pandas as pd, geopandas as gpd
 from shapely import contains_xy; from scipy.interpolate import griddata
-warnings.filterwarnings("ignore"); import airports as AP
+warnings.filterwarnings("ignore"); import airports as AP, bulletin as IB
 DAY = dt.datetime.strptime(sys.argv[1], "%Y%m%d"); O = pathlib.Path(__file__).resolve().parents[1] / "data" / sys.argv[1]; L = lambda n: json.loads((O / n).read_text("utf8"))
 off, C, air, gair, gm, gs = L("official.json"), L("cities_models.json"), L("cities_air.json"), L("grid_air.json"), L("grid_models.json"), L("grid_status.json")
 g = gpd.read_file(O / "subdivisions.geojson")[["SUBDIV", "geometry"]]; g["geometry"] = g.buffer(0); r1 = lambda x, n=1: None if x is None or not np.isfinite(x) else round(float(x), n)
@@ -15,16 +15,12 @@ WHERE = {"Jammu and Kashmir and Ladakh": "Jammu|Kashmir|Ladakh", "Haryana, Chd &
 for st_ in ("Rajasthan", "Uttar Pradesh", "Madhya Pradesh"):
     for a_, b_ in (("East", "West"), ("West", "East")): WHERE[f"{a_} {st_}"] = f"{a_} {st_}|{a_} (?:&|and) {b_} {st_}|(?<!East )(?<!West ){st_}"
 SNOWY = ("Jammu and Kashmir and Ladakh", "Himachal Pradesh", "Uttarakhand", "S.H. West Bengal & Sikkim", "Arunachal Pradesh")
-H = [("extremely heavy", "Extremely heavy rain", 4, "rain"), ("heavy to very heavy|very heavy rain", "Heavy to very heavy rain", 3, "rain"), ("heavy (?:rainfall/)?snow", "Heavy snow", 2, "rain"), ("heavy rain", "Heavy rain", 2, "rain"), ("severe heat ?wave", "Severe heat wave", 3, "heat"), ("heat ?wave", "Heat wave", 2, "heat"), ("warm night", "Warm night", 1, "heat"), ("hot (?:&|and) humid", "Hot and humid weather", 1, "heat"),
-     ("severe cold ?wave", "Severe cold wave", 3, "cold"), ("cold ?wave", "Cold wave", 2, "cold"), ("severe cold day", "Severe cold day", 3, "cold"), ("cold day", "Cold day", 1, "cold"), ("frost", "Ground frost", 1, "cold"), ("very dense fog", "Very dense fog", 3, "fog"), ("dense fog", "Dense fog", 1, "fog"),
-     ("hail", "Hail", 2, "storm"), ("thunder ?squall", "Thundersquall", 3, "storm"), ("thunder", "Thunderstorm", 2, "storm"), ("lightning", "Lightning", 2, "storm"), ("dust ?storm|dust raising", "Dust storm", 2, "wind"), ("squall", "Squally wind", 2, "wind"), ("(?:strong|gusty).{0,20}wind", "Strong wind", 2, "wind")]
 unk = []; warn = {s: [] for s in g.SUBDIV}
 for it in off["imd"]["items"]:
     if re.match(r"(?:no\b.{0,40}warning|nil\b)", it, re.I): continue
-    lead = re.split(r"\b(?:very )?likely\b|\bat (?:isolated|a few|few|many|most)\b|\bover\b", it)[0]; h = next((x for x in H if re.search(x[0], lead, re.I)), None); w = [s for s in warn if re.search(WHERE.get(s, re.escape(s)), it)]
-    if not h or not w: unk.append(it); continue
-    pl = re.search(r"\b(?:at|in) ((?:isolated|a few|few|many|most)(?: to (?:isolated|a few|few|many|most))? (?:places|pockets|parts))", it); gu = re.search(r"gusting to (\d+)", it)
-    for s in w: warn[s].append([h[1] + (" or snow" if h[1] in ("Heavy to very heavy rain", "Heavy rain") and s in SNOWY and DAY.month in (10, 11, 12, 1, 2, 3, 4) else "") + (f" with gusts to {gu[1]} km/h" if gu else ""), h[2], pl[1].replace("few places", "a few places").replace("a a ", "a ") if pl else "", h[3]])
+    got, full = IB.read(it, {s: WHERE.get(s, re.escape(s)) for s in warn}, SNOWY if DAY.month in (10, 11, 12, 1, 2, 3, 4) else ())
+    if not full: unk.append(it)
+    for s, w in got.items(): warn[s] += w
 # IMD's own key to its map codes: mausam.imd.gov.in/responsive/subDivisionWiseWarningGIS.php
 CODE = {"2": ("Heavy rain", 2, "rain"), "3": ("Heavy snow", 2, "rain"), "16": ("Heavy to very heavy rain", 3, "rain"), "17": ("Extremely heavy rain", 4, "rain"), "5": ("Hail", 2, "storm"), "6": ("Dust storm", 2, "wind"), "7": ("Dust-raising winds", 2, "wind"), "8": ("Strong wind", 2, "wind"), "9": ("Heat wave", 2, "heat"), "91": ("Severe heat wave", 3, "heat"), "10": ("Hot day", 1, "heat"), "11": ("Warm night", 1, "heat"), "18": ("Hot and humid weather", 1, "heat"),
         "12": ("Cold wave", 2, "cold"), "121": ("Severe cold wave", 3, "cold"), "13": ("Cold day", 1, "cold"), "131": ("Severe cold day", 3, "cold"), "14": ("Ground frost", 1, "cold"), "15": ("Fog", 1, "fog"), "151": ("Dense fog", 1, "fog"), "152": ("Very dense fog", 3, "fog")} | {c: ("Thunderstorm", 2, "storm") for c in ("4", "41", "42", "43", "44", "45", "46")}

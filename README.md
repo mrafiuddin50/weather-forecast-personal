@@ -8,7 +8,7 @@ Pulls the openly available forecasts for India for one day, compares them and bu
 
 Needs Python 3 with `numpy pandas requests eccodes geopandas shapely scipy matplotlib pillow` and the `pdftotext` command.
 
-1. `PY=python3 scripts/run_all.sh 20261226` downloads and compares everything for that day and writes the text (leave the date out for tomorrow; add `force` after the date to fetch the point forecasts again). Results go in `data/<day>/`. The first run for a day takes about six minutes, because Open-Meteo's free service limits how fast it can be used; later runs take one to two. That service allows 5,000 calls an hour and 10,000 a day; by our count a run uses about 2,900, so run it at most three times a day. A run stopped by the limit carries on where it left off.
+1. `PY=python3 scripts/run_all.sh 20261226` downloads and compares everything for that day and writes the text (leave the date out for tomorrow; add `force` after the date to fetch the point forecasts again). Results go in `data/<day>/`. The first run for a day takes about six minutes, because Open-Meteo's free service limits how fast it can be used; later runs take one to two. That service allows 5,000 calls an hour and 10,000 a day; by our count a run uses about 2,900, so run it at most three times a day. If the hourly limit is used up, a run waits once for the next hour. A run that was stopped carries on where it left off.
 2. `PY=python3 ./make_page.sh data/20261226 <chart style folder>` draws the weather charts and builds `out/index.html`. The chart style folder (chart theme, font, Chart.js and D3) is not in this repository.
 3. Read the page, then `./publish.sh "what changed"` sends the source to `main` and the built page to `gh-pages`.
 
@@ -19,7 +19,9 @@ On GitHub, open Actions, choose "Update the page", then "Run workflow". It does 
 - With "publish" off, the result and the logs go to the branch `actions-test-output`, and the live page is not touched.
 - With "publish" on, the page goes live only if `check_ready.py` finds it complete. Otherwise the page already online stays.
 
-IMD's bulletin does not answer GitHub's computers. The page then takes the warnings from IMD's regional warning map and says so; it has no rain table, no IMD analysis and no temperature outlook in that case. Runs on a computer in India get the full bulletin.
+IMD's bulletin does not answer GitHub's computers. The page then takes the warnings from IMD's regional warning map and says so; it has no rain table, no IMD analysis and no temperature outlook in that case. The map can lag the bulletin: on 25 December 2026 it did not yet show the changes in the 14:00 bulletin ten minutes after that was issued. GitHub's computers share internet addresses with other users, so the hourly limit of Open-Meteo can be used up by others; the run then takes up to an hour longer.
+
+IMD's 14:00 bulletin carries its rain table as a picture, so a page built from it has no rain table. The 08:20 one has it as text.
 
 There is no schedule: the page changes only when someone runs one of these. The chart style files are taken from the page that is already online (`unpack_style.py`). `seed/` holds region shapes and city places, used only when IMD's or WMO's own cannot be read.
 
@@ -30,6 +32,7 @@ There is no schedule: the page changes only when someone runs one of these. The 
 | `fetch_charts.py` | Pressure, wind, humidity and rain fields for the weather charts, ECMWF and GFS |
 | `fetch_points.py` | Ten models and CAMS air quality for about 95 cities and 555 grid points, through Open-Meteo |
 | `airports.py` | Reads wind, visibility, weather and cloud out of the airport forecasts (TAFs) |
+| `bulletin.py` | Reads the warning lines of IMD's bulletin: which warning, how strong, how widespread, which regions |
 | `build_data.py` | Compares them; also writes `cities.csv` and `subdivisions.csv` |
 | `chart_facts.py` | Measures the weather charts: troughs, lows, pressure differences, winds, humidity, jet stream |
 | `words.py` | Writes every heading and sentence, the reading of each weather chart and the source table |
