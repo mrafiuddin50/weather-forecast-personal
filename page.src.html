@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>India weather, 26 December 2026</title>
+<meta name="claude:search" content="Forecast analysis for India on 26 December 2026 from ten global models, two ensembles, IMD warnings, airport forecasts and air quality models">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="{{SKILL}}/assets/ceew-chart-fonts.css">
+<link rel="stylesheet" href="{{SKILL}}/assets/ceew-chart-theme.css">
+<style>
+:root{--bg:#F3F7F9;--panel:#fff;--ink:#0F2530;--soft:#48606C;--line:#CCD9E0;--link:#056FA4;--navy:#071C28;--on:#EAF6FC;--on2:#A9C6D4;--acc:#61C5EE}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0B1D27;--panel:#122A37;--ink:#E8F2F7;--soft:#A7BECA;--line:#2A4757;--link:#61C5EE}}
+:root[data-theme=dark]{--bg:#0B1D27;--panel:#122A37;--ink:#E8F2F7;--soft:#A7BECA;--line:#2A4757;--link:#61C5EE}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 "Familjen Grotesk",Calibri,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,4.6vw,56px)} h2{font-size:clamp(25px,2.9vw,35px);max-width:24em} h3{font-size:19px}
+p{margin:0 0 .8em;max-width:66ch} a{color:var(--link)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #FACB39;outline-offset:2px}
+.hero{background:var(--navy);color:var(--on)}
+.hero .wrap{display:grid;grid-template-columns:minmax(300px,5fr) minmax(0,7fr);gap:40px;padding-top:40px;padding-bottom:36px;align-items:start}
+.hero a{color:var(--acc)} .lead{font-size:19px;margin-top:16px;color:var(--on)}
+.facts{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid #234252}
+.facts li{padding:11px 0;border-bottom:1px solid #234252;display:grid;grid-template-columns:7.9em 1fr;gap:14px;line-height:1.4;font-size:16px;color:var(--on2)}
+.facts b{font-size:23px;line-height:1.15;color:#fff;font-weight:600}
+.stage{position:relative;width:100%;aspect-ratio:.94;max-height:680px;margin:0 auto;touch-action:manipulation;cursor:crosshair}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.seg button{min-height:40px;padding:6px 14px;border:1px solid var(--line);background:transparent;border-radius:4px;cursor:pointer;font-size:16px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hero .seg button{border-color:#37596A}.hero .seg button[aria-pressed=true]{background:var(--acc);color:#04202E;border-color:var(--acc)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:12px}
+.play{min-width:84px;min-height:44px;border:0;border-radius:4px;background:#fff;color:#071C28;font-weight:600;cursor:pointer}
+input[type=range]{flex:1 1 180px;accent-color:#61C5EE;height:32px;min-width:120px}
+.clock{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;min-width:8.2em}
+select{min-height:42px;padding:6px 10px;border-radius:4px;border:1px solid var(--line);background:var(--panel);max-width:100%}
+.hero select{background:#0F2E3D;border-color:#37596A}
+.key{display:flex;align-items:center;gap:0;margin-top:10px;font-size:14px;color:var(--on2);flex-wrap:wrap}
+.key i{display:block;width:44px;height:11px}.key span{display:block;width:44px;font-variant-numeric:tabular-nums}.key .cells{display:flex;flex-direction:column}.key .cells>div{display:flex}.key em{font-style:normal;margin-left:10px}
+.read{min-height:1.6em;font-size:15px;color:var(--on2);margin:8px 0 0}
+section{padding:58px 0 0} section>.wrap>p:first-of-type{margin-top:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:22px;align-items:start}
+.wide{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+.four figure{margin:0}.four canvas{width:100%;display:block;background:#fff;border:1px solid var(--line)}.four figcaption{font-size:15px;margin-top:6px;line-height:1.35}.four figcaption b{display:block;font-size:17px;font-weight:600}
+.small{font-size:15px;color:var(--soft);max-width:72ch}.keyl{color:var(--soft)}
+.key.keyl{color:var(--soft)}
+.ceew-chart{border:1px solid var(--line);--ceew-width:100%}
+.ceew-chart[data-use=presentation]{--ceew-font-size:11pt}
+.scroll{overflow-x:auto;margin-top:20px}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.4} th,td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top} th{font-weight:600;color:var(--soft)} td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok{color:#026537;font-weight:600}.no{color:#BB2113;font-weight:600}.old{color:#796006;font-weight:600}
+:root[data-theme=dark] .ok{color:#B9D172}:root[data-theme=dark] .no{color:#FE9B68}:root[data-theme=dark] .old{color:#FACB39}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ok{color:#B9D172}:root:not([data-theme=light]) .no{color:#FE9B68}:root:not([data-theme=light]) .old{color:#FACB39}}
+#wmap{width:100%;height:auto;display:block}#wmap path{stroke:var(--bg);stroke-width:.05;cursor:pointer}#wmap path:hover,#wmap path.on{stroke:var(--ink);stroke-width:.14}
+.plain{list-style:none;margin:10px 0 0;padding:0}.plain li{padding:8px 0;border-bottom:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin:12px 0 0}.stats div{padding:10px 0;border-bottom:1px solid var(--line)}.stats dt{font-size:15px;color:var(--soft)}.stats dd{margin:0;font-size:20px;font-weight:600;line-height:1.25}
+footer{margin-top:64px;padding:28px 0 56px;border-top:1px solid var(--line)}
+.wx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 28px;margin-top:22px}.wx figure{margin:0}.wx figcaption{font-size:15px;color:var(--soft);line-height:1.4;margin-bottom:8px;min-height:70px}.wx figcaption b{display:block;font-size:19px;font-weight:600;color:var(--ink)}.wx img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line)}
+.top{background:var(--navy);color:var(--on2);font-size:15px}.top .wrap{padding-top:14px;padding-bottom:4px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--navy);border-bottom:1px solid #234252}.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-left:12px;padding-right:12px}.tabs .wrap::-webkit-scrollbar{display:none}
+.tabs a{flex:none;display:block;padding:12px 12px 10px;color:var(--on2);text-decoration:none;font-size:16px;border-bottom:3px solid transparent;white-space:nowrap}.tabs a:hover{color:#fff}.tabs a[aria-current]{color:#fff;font-weight:600;border-color:var(--acc)}.tabs a:focus-visible{outline-offset:-3px}
+.view:not(.on){height:0;overflow:hidden;visibility:hidden}
+.raw{font:400 14px/1.5 ui-monospace,Consolas,monospace;color:var(--soft);overflow-wrap:anywhere;max-width:90ch}
+#fog td,#apt td{min-width:5.6em}#fog td.n+td.w,#fog th.n+th.w,#apt td.n+td.w,#apt th.n+th.w{padding-left:10px}#fog td.w,#apt td.w{min-width:9em}
+@media print{.view:not(.on){height:auto;overflow:visible;visibility:visible}.tabs{display:none}}
+@media (max-width:900px){.wx{grid-template-columns:minmax(0,1fr)}.wx figcaption{min-height:0}.hero .wrap,.two,.wide{grid-template-columns:minmax(0,1fr)}.four{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .wrap{gap:24px;padding-top:26px}section{padding-top:44px}}
+@media (max-width:480px){.wrap{padding:0 16px}.facts li{grid-template-columns:1fr;gap:2px}.key i,.key span{width:36px}.clock{min-width:0}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">India weather, Saturday 26 December 2026</div></div>
+<nav class="tabs" aria-label="Sections"><div class="wrap"><a href="#overview">Overview</a><a href="#rain">Rain and snow</a><a href="#charts">Weather charts</a><a href="#warnings">IMD warnings</a><a href="#airports">Airports</a><a href="#temperature">Temperature</a><a href="#air">Air quality</a><a href="#sources">Checks and sources</a></div></nav>
+<main>
+<div class="view on" id="v-overview">
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>A snowstorm for the hills, fog for the plains</h1>
+    <p class="lead">India's weather on Saturday 26 December 2026, from every forecast source we could reach on the morning of the 25th: IMD, ten global models, two ensembles, airport forecasts and two air quality models.</p>
+    <ul class="facts" id="facts"></ul>
+    <p class="small" style="color:var(--on2);margin-top:18px">This is a research comparison, not a warning. For decisions, use the <a href="https://mausam.imd.gov.in/">India Meteorological Department</a>.</p>
+  </div>
+  <div>
+    <div class="seg" id="lay" role="group" aria-label="Map layer"></div>
+    <div class="stage" id="stage" style="margin-top:12px"><canvas id="mapc" role="img" aria-label="Animated forecast map of India for 26 December 2026"></canvas><canvas id="flow" aria-hidden="true"></canvas></div>
+    <div class="key" id="mkey"></div>
+    <div class="bar"><button class="play" id="play">Pause</button><input type="range" id="time" min="0" max="24" step="0.05" value="0" aria-label="Time on 26 December"><span class="clock" id="clock"></span></div>
+    <div class="bar"><label for="src" style="font-size:16px;color:var(--on2)">Model</label><select id="src"></select></div>
+    <p class="read" id="read">Tap the map to read a value. Moving lines show the wind 10 m above the ground.</p>
+  </div>
+</div></header>
+</div>
+
+<div class="view" id="v-rain">
+<section><div class="wrap">
+  <h2>Kashmir and Jammu: every model brings heavy snow and rain</h2>
+  <p id="t-jk"></p>
+  <div class="four" id="tot"></div>
+  <div class="key keyl" id="tkey"></div>
+  <p class="small" style="margin-top:12px">Total rain and melted snow, 23:30 IST on 25 December to 23:30 IST on 26 December. 64.5 mm is where IMD's "heavy" class starts, and 115.6 mm is "very heavy".</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Punjab is where the models disagree most</h2>
+  <p id="t-pb"></p>
+  <div class="bar"><label for="reg">Region</label><select id="reg"></select></div>
+  <div class="two">
+    <div><figure class="ceew-chart" data-use="presentation" style="--ceew-height:430px"><div class="ceew-chart__plot"><canvas id="c-rain" role="img" aria-label="Bar chart of average rain by model for the chosen region"></canvas></div><ul class="ceew-chart__legend"></ul></figure><p class="small" style="margin-top:8px">Average over the region, midnight to midnight IST, through Open-Meteo. It uses sample points 0.5° apart in the north-west and 1° apart elsewhere, and the maps at the top of this tab use every 0.25° cell, so the two sets of averages differ. For Punjab, Canada GEM is 25.3 mm here and 18.6 mm on the map.</p></div>
+    <div><figure class="ceew-chart" data-use="presentation" style="--ceew-height:430px"><div class="ceew-chart__plot"><canvas id="c-ens" role="img" aria-label="Bar chart of the chance of heavy rain in four regions from two ensembles"></canvas></div><ul class="ceew-chart__legend"></ul></figure><p class="small" id="n-ens" style="margin-top:8px"></p></div>
+  </div>
+</div></section>
+
+</div>
+<div class="view" id="v-charts">
+<section><div class="wrap">
+  <h2>The weather charts: same storm in both models, different moisture over Punjab</h2>
+  <p>At 500 hPa a deep low sits near 65°E, over and around Afghanistan. This is the western disturbance. North-west India lies on its eastern side, where air usually rises. The jet stream above northern India reaches about 140 to 150 knots.</p>
+  <p>ECMWF and GFS place that low almost identically. They differ on moisture near the ground: in a box around Punjab at 17:30 IST, humidity at 850 hPa averages 81% in ECMWF and 61% in GFS. That is the likely reason they disagree on Punjab's rain, though we have not tested it.</p>
+  <div class="bar" style="margin-top:18px"><div class="seg" id="wxm" role="group" aria-label="Model"></div><div class="seg" id="wxt" role="group" aria-label="Time"></div></div>
+  <div class="wx" id="wx"></div>
+  <p class="small" style="margin-top:18px"><span id="wxr"></span> Wind barbs: short line 5 knots, long line 10, triangle 50. The Punjab box is 29.5 to 32.5°N, 74 to 77°E, so it includes some land outside the state. India's outline is from IMD's public map layer; other national borders are not drawn.</p>
+</div></section>
+</div>
+<div class="view" id="v-warnings">
+<section><div class="wrap">
+  <h2>What IMD has warned of for the 26th</h2>
+  <p id="t-imd"></p>
+  <div class="seg" id="haz" role="group" aria-label="Type of warning" style="margin-top:16px"></div>
+  <div class="two wide"><div><svg id="wmap" viewBox="0 0 10 10" role="img" aria-label="Map of IMD warnings by meteorological subdivision"></svg><p class="small" id="hkey"></p><p class="small">The two boxes are Lakshadweep and the Andaman &amp; Nicobar Islands. Colours here show IMD's wording, not its official colour codes.</p></div>
+  <div><h3 id="rn"></h3><ul class="plain" id="rw"></ul><h3 style="margin-top:28px">Disaster alerts in force (NDMA)</h3><ul class="plain" id="al"></ul></div></div>
+</div></section>
+
+</div>
+<div class="view" id="v-airports">
+<section><div class="wrap">
+  <h2>Airports: morning fog, light winds, and rain at Delhi by late afternoon</h2>
+  <p id="t-fog"></p>
+  <p id="t-wind"></p>
+  <div class="scroll"><table id="fog"></table></div>
+  <p class="small" style="margin-top:12px">From official airport forecasts (TAFs) issued at 10:30 IST on the 25th. They end at 17:30 IST on the 26th, so the evening is not covered. Weather and cloud list everything expected at some point in that time; wind is the strongest. Cloud heights are above the airport. "Seen last night" is the lowest visibility reported from the evening of the 24th to the morning of the 25th.</p>
+</div></section>
+<section><div class="wrap">
+  <h2>Hour by hour at one airport</h2>
+  <div class="bar" style="margin-top:14px"><label for="apsel">Airport</label><select id="apsel"></select></div>
+  <div class="scroll"><table id="apt"></table></div>
+  <p class="small" style="margin-top:12px">"Changes" means the new conditions set in between the two times and then last. "At times" means short spells on top of the main conditions.</p>
+  <p class="raw" id="apraw"></p>
+</div></section>
+<section><div class="wrap">
+  <h2>The American model misses the fog completely</h2>
+  <p id="t-gfs"></p>
+</div></section>
+</div>
+
+<div class="view" id="v-temperature">
+<section><div class="wrap">
+  <h2>Mild nights across the north, cold days under the cloud</h2>
+  <p id="t-temp"></p>
+  <div class="two wide">
+    <figure class="ceew-chart" data-use="presentation" style="--ceew-height:560px"><div class="ceew-chart__plot" id="c-night"></div><ul class="ceew-chart__legend" id="l-night"></ul></figure>
+    <div><label for="city"><h3>Look up a city</h3></label><select id="city" style="margin-top:8px;width:100%"></select><dl class="stats" id="cs"></dl></div>
+  </div>
+  <figure class="ceew-chart" data-use="presentation" style="--ceew-height:340px;margin-top:24px"><div class="ceew-chart__plot"><canvas id="c-city" role="img" aria-label="Line chart of hourly temperature for the chosen city"></canvas></div><ul class="ceew-chart__legend"></ul></figure>
+  <p class="small" style="margin-top:8px">Hourly temperature on 26 December for the city chosen above. The three lines are the lowest, middle and highest of the ten models at each hour.</p>
+</div></section>
+
+</div>
+<div class="view" id="v-air">
+<section><div class="wrap">
+  <h2>The dirtiest air is forecast over the eastern plains</h2>
+  <p id="t-air"></p>
+  <div class="two">
+    <figure class="ceew-chart" data-use="presentation" style="--ceew-height:520px"><div class="ceew-chart__plot"><canvas id="c-pm" role="img" aria-label="Bar chart of forecast PM2.5 in the fifteen highest cities"></canvas></div><ul class="ceew-chart__legend"></ul></figure>
+    <div><figure class="ceew-chart" data-use="presentation" style="--ceew-height:400px"><div class="ceew-chart__plot"><canvas id="c-del" role="img" aria-label="Line chart of hourly PM2.5 in Delhi from two models"></canvas></div><ul class="ceew-chart__legend"></ul></figure><p class="small" id="n-del" style="margin-top:8px"></p></div>
+  </div>
+</div></section>
+
+</div>
+<div class="view" id="v-sources">
+<section><div class="wrap">
+  <h2>How far to trust the models: this morning's check</h2>
+  <p id="t-chk"></p>
+  <figure class="ceew-chart" data-use="presentation" style="--ceew-height:420px;margin-top:20px;max-width:760px"><div class="ceew-chart__plot"><canvas id="c-chk" role="img" aria-label="Bar chart of each model's average error in this morning's minimum temperature"></canvas></div><ul class="ceew-chart__legend"></ul></figure>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Where each forecast came from</h2>
+  <p>Times are when the model started or the forecast was issued. Please open and check each source before using any figure.</p>
+  <div class="scroll"><table id="srcs"></table></div>
+</div></section>
+
+</div>
+</main>
+<footer><div class="wrap"><p class="small" id="foot"></p></div></footer>
+
+<script type="application/json" id="data">{{DATA}}</script>
+<script src="{{SKILL}}/assets/vendor/chart-4.6.1.umd.min.js"></script>
+<script src="{{SKILL}}/assets/vendor/d3-7.9.0.min.js"></script>
+<script src="{{SKILL}}/assets/ceew-chart-theme.js"></script>
+<script>{{JS}}</script>
+</body>
+</html>

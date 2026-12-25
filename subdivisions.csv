@@ -1,0 +1,37 @@
+subdivision,imd_rain_coverage,imd_warnings,rain_mm_ECMWF IFS,rain_mm_ECMWF AIFS (AI),rain_mm_NOAA GFS,rain_mm_NOAA AIGFS (AI),rain_mm_DWD ICON,rain_mm_Canada GEM,rain_mm_JMA GSM,rain_mm_UK Met Office,rain_mm_Météo-France ARPEGE,rain_mm_CMA GRAPES,chance_64mm_ecmwf_ens,chance_64mm_gefs
+Andaman & Nicobar Islands,SCT,,2.2,0.8,1.6,0.8,2.4,0.3,1.7,1.7,1.4,1.9,4.0,0.0
+Arunachal Pradesh,DRY,Dense fog,0.0,0.0,0.0,0.9,0.0,0.0,0.2,0.0,0.0,0.1,0.0,0.0
+Assam & Meghalaya,DRY,Dense fog,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+Coastal Karnataka,DRY,,1.1,0.3,0.0,0.3,0.7,1.4,0.9,0.3,0.3,0.0,0.0,0.0
+Bihar,DRY,,0.0,0.0,0.0,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+East Rajasthan,ISOL,Thunderstorm with gusts to 50 km/h; Hail; Dense fog,0.3,0.2,0.0,0.1,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0
+Gangetic West Bengal,DRY,Dense fog,0.0,0.0,0.0,0.3,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+"Haryana, Chandigarh & Delhi",FWS,Thunderstorm; Hail,7.5,1.6,0.2,0.2,2.7,4.3,0.0,0.7,1.6,0.4,0.0,0.0
+Himachal Pradesh,WS,Heavy to very heavy rain or snow; Severe cold day,24.8,9.5,7.9,10.4,23.9,18.7,7.2,16.8,8.7,14.2,74.0,3.0
+Punjab,WS,Heavy rain; Hail; Cold day,26.0,18.4,1.7,2.3,19.5,25.3,0.1,11.2,24.1,10.3,46.0,0.0
+East Uttar Pradesh,DRY,Very dense fog,0.0,0.0,0.0,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+Jammu & Kashmir and Ladakh,WS,Heavy to very heavy rain or snow; Severe cold day,22.6,25.0,19.9,27.6,28.6,23.3,18.9,27.2,29.7,25.1,100.0,97.0
+"Nagaland, Manipur, Mizoram & Tripura",DRY,Dense fog,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+Sub-Himalayan West Bengal & Sikkim,DRY,Dense fog,0.0,0.0,0.0,0.6,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+Uttarakhand,ISOL,Cold day,2.0,1.3,1.6,7.6,3.5,4.0,1.6,2.2,2.2,2.1,0.0,0.0
+West Rajasthan,ISOL,Thunderstorm with gusts to 50 km/h; Dense fog,1.2,1.7,0.0,0.2,0.3,2.5,0.0,0.1,0.9,0.0,0.0,0.0
+Gujarat Region,DRY,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+Lakshadweep,SCT,,0.0,0.2,0.0,0.3,0.2,0.1,0.1,0.5,0.0,0.1,0.0,0.0
+Jharkhand,DRY,,0.0,0.0,0.0,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+Saurashtra & Kutch,DRY,,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+West Madhya Pradesh,DRY,,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+West Uttar Pradesh,ISOL,,0.0,0.0,0.0,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+East Madhya Pradesh,DRY,,0.0,0.0,0.0,0.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+Chhattisgarh,DRY,,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0
+Odisha,DRY,Dense fog,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+Telangana,DRY,,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+Marathwada,ISOL,,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0
+Madhya Maharashtra,ISOL,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+Konkan & Goa,ISOL,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+South Interior Karnataka,DRY,,0.2,0.1,0.0,0.2,0.0,0.6,0.0,0.1,0.0,0.0,0.0,0.0
+Rayalaseema,DRY,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0
+North Interior Karnataka,DRY,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+Vidarbha,DRY,,0.0,0.0,0.0,0.2,0.0,0.0,0.0,0.0,0.0,0.2,0.0,0.0
+Kerala,SCT,,1.4,0.5,5.1,0.5,0.1,0.4,3.6,0.1,0.7,0.4,0.0,0.0
+Coastal Andhra Pradesh,DRY,,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+Tamilnadu & Puducherry,ISOL,,0.3,0.5,0.1,0.9,0.1,0.3,0.7,0.1,0.0,0.1,0.0,0.0
