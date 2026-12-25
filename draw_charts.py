@@ -11,7 +11,7 @@ for f in FONT.glob("*.ttf"): fm.fontManager.addfont(str(f))
 fm.fontManager.ttflist = [f for f in fm.fontManager.ttflist if f.name != "Familjen Grotesk" or pathlib.Path(f.fname).resolve().parent == FONT]
 plt.rcParams.update({"font.family": "Familjen Grotesk", "font.size": 13 if WEB else 11}); print(fm.findfont("Familjen Grotesk", fallback_to_default=False).split("/")[-1])
 z = np.load(D / f"charts_{MODEL}.npz"); lat, lon = z["lat"], z["lon"]; g = lambda k: z[k][I].astype(float); KT = 1.94384
-coast = gpd.read_file(pathlib.Path.home() / ".local/share/cartopy/shapefiles/natural_earth/physical/ne_50m_coastline.shp").cx[35:115, -5:55]
+coast = gpd.read_file(pathlib.Path(__file__).resolve().parent / "coast.geojson").cx[35:115, -5:55]
 sub = gpd.read_file(D / "subdivisions.geojson"); sub = sub[~sub.SUBDIV.isin(["Lakshdweep", "Andaman & Nicobar Islands"])].copy(); sub["geometry"] = sub.buffer(.02); india = gpd.GeoSeries([sub.union_all().buffer(-.02).simplify(.03)])
 INK, GREY = "#1d2b33", "#8b979e"; high = gs(g("sp"), 1) < 85000; halo = [pe.withStroke(linewidth=2.5, foreground="white")]
 fig, ax = plt.subplots(2, 2, figsize=(10.4, 9.8) if WEB else (15, 13.2)); fig.subplots_adjust(left=.03, right=.985, top=.925, bottom=.065, wspace=.16 if WEB else .05, hspace=.2)

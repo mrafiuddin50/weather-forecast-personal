@@ -46,6 +46,7 @@ Airport forecasts look about 30 hours ahead, so that part is empty for days furt
 - [ECMWF open data](https://www.ecmwf.int/en/forecasts/datasets/open-data), CC BY 4.0
 - [Open-Meteo](https://open-meteo.com/), CC BY 4.0; its free service is for non-commercial use
 - NOAA GFS and GEFS, Environment Canada GEM
+- Coastlines (`coast.geojson`): Natural Earth, public domain
 - [IMD](https://mausam.imd.gov.in/): bulletin, station readings and region shapes
 - [NDMA SACHET](https://sachet.ndma.gov.in/), [WMO city forecasts](https://worldweather.wmo.int/), [IITM](https://ews.tropmet.res.in/10_days_forecast.php), [Aviation Weather Center](https://aviationweather.gov/data/api/)
 
