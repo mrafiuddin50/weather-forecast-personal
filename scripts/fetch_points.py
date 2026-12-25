@@ -1,15 +1,17 @@
 """Ten global models and CAMS air quality from Open-Meteo, for a grid of points over India and for the WMO cities.
 usage: fetch_points.py 20261226   (needs subdivisions.geojson and official.json from fetch_official.py). Keeps under Open-Meteo's free limit of 600 calls a minute. By our own count one run costs about 2,900 of the 5,000 allowed an hour and
-10,000 a day, so no more than three runs a day. A run that was stopped by a limit carries on from the last finished file."""
+10,000 a day, so no more than three runs a day. If the hourly limit is reached it waits once for the next hour; a run that was stopped carries on from the last finished file."""
 import sys, json, time, pathlib, datetime as dt, numpy as np, requests, geopandas as gpd, concurrent.futures as cf
 DAY = dt.datetime.strptime(sys.argv[1], "%Y%m%d"); OUT = pathlib.Path(__file__).resolve().parents[1] / "data" / sys.argv[1]; S = requests.Session(); S.headers["User-Agent"] = "forecast-research-client/1.0"
 MODELS = {"ecmwf_ifs025": "ecmwf_ifs025", "ecmwf_aifs025_single": "ecmwf_aifs025_single", "gfs_global": "ncep_gfs025", "ncep_aigfs025": "ncep_aigfs025", "icon_global": "dwd_icon", "gem_global": "cmc_gem_gdps_15km", "jma_gsm": "jma_gsm", "ukmo_global_deterministic_10km": "ukmo_global_deterministic_10km", "meteofrance_arpege_world": "meteofrance_arpege_world025", "cma_grapes_global": "cma_grapes_global"}
-D0, D1 = f"{DAY - dt.timedelta(days=1):%Y-%m-%d}", f"{DAY + dt.timedelta(days=1):%Y-%m-%d}"; TOD = f"{DAY:%Y-%m-%d}"; spent = []
+D0, D1 = f"{DAY - dt.timedelta(days=1):%Y-%m-%d}", f"{DAY + dt.timedelta(days=1):%Y-%m-%d}"; TOD = f"{DAY:%Y-%m-%d}"; spent = []; waited = []
 def ask(url, par, cost):
     while sum(c for t, c in spent if time.time() - t < 62) + cost > 560: time.sleep(1)
     spent.append((time.time(), cost))
     for k in range(5):
         r = S.get(url, params=par, timeout=90)
+        if r.status_code == 429 and "Hourly" in r.text and not waited:  # the limit goes by internet address, and GitHub's machines share theirs with other people
+            waited.append(1); s = 3600 - time.time() % 3600 + 60; print(f"hourly limit reached, waiting {s / 60:.0f} minutes for the next hour", flush=True); time.sleep(s); spent.append((time.time(), cost)); r = S.get(url, params=par, timeout=90)
         if r.status_code == 200: j = r.json(); return j if isinstance(j, list) else [j]
         if r.status_code == 429 and any(w in r.text for w in ("Hourly", "Daily", "Monthly")): raise IOError("Open-Meteo's free limit is used up: " + r.text[:200])
         if r.status_code == 429: time.sleep(20)

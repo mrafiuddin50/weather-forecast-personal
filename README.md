@@ -39,7 +39,7 @@ There is no schedule: the page changes only when someone runs one of these. The 
 
 `words.py` writes all of it from the data, by fixed rules, with no language model. Each sentence rests on a number or a line in IMD's bulletin. A cause is named only when IMD names it. A source that could not be read is listed as missing, and its part of the page says so.
 
-Read the page before you publish it. The rules have been tried on real data for 25 and 26 December 2026 and on made-up monsoon, heat wave, cyclone and missing-data cases, but not yet on real days in other seasons. IMD can change the layout of its bulletin; any warning line that could not be read is shown under the warnings map.
+Read the page before you publish it. The rules have been tried on real data for 25 to 28 December 2026 and on made-up monsoon, heat wave, cyclone and missing-data cases, but not yet on real days in other seasons. IMD can change the layout of its bulletin; any warning line that could not be read is shown under the warnings map.
 
 Airport forecasts look about 30 hours ahead, so that part is empty for days further away.
 

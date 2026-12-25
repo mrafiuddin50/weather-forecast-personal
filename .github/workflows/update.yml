@@ -25,7 +25,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 100   # usually under 10; up to an hour more when Open-Meteo's hourly limit is used up
     env:
       PY: python
       PYTHONUTF8: "1"

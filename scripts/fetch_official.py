@@ -8,6 +8,8 @@ SRC = {"bulletin.pdf": "https://city.imd.gov.in/mausam_admin/api/v1/latest/nwfc/
        "district.json": WFS + "district_warnings_india&propertyName=Date,District", "sachet.json": "https://sachet.ndma.gov.in/cap_public_website/FetchAllAlertDetails", "taf.json": "https://aviationweather.gov/api/data/taf?bbox=6,68,37,98&format=json",
        "metar.json": "https://aviationweather.gov/api/data/metar?bbox=6,68,37,98&format=json&hours=14", "iitm_delhi.html": "https://ews.tropmet.res.in/10_days_forecast.php", "jtwc.txt": "https://www.metoc.navy.mil/jtwc/products/abioweb.txt",
        "wmo_list.txt": "https://worldweather.wmo.int/en/json/full_city_list.txt"}
+# The service gives each airport's newest forecast only. Indian airports issue 30-hour forecasts about every 6 hours and 9-hour ones in between, so the ones in force 3 and 6 hours ago are fetched too.
+TAFS = {f"taf_{h}h.json": SRC["taf.json"] + f"&date={dt.datetime.utcnow() - dt.timedelta(hours=h):%Y%m%d_%H%M}" for h in (3, 6)}; SRC |= TAFS
 def get(k, url=None):
     for n in range(2 if k == "bulletin.pdf" else 3):
         try:
@@ -89,8 +91,10 @@ R["wmo"] = W = part("WMO city forecasts", wmo) or old_cities()
 # airports: worst visibility in the forecast; lowest visibility reported in the past 14 hours
 IN = ("VA", "VE", "VI", "VO")
 def taf():
-    A = {}
-    for x in J("taf.json"):
+    A = {}; X = J("taf.json"); full = DAY + dt.timedelta(hours=18, minutes=30)
+    for k in TAFS: X += part("earlier airport forecasts", lambda: J(k), [])
+    reach = lambda x: (min(dt.datetime.utcfromtimestamp(x["validTimeTo"]), full), x["issueTime"])  # furthest into the day, then newest; the loop below keeps the last one of each airport
+    for x in sorted(X, key=reach):
         end = dt.datetime.utcfromtimestamp(x["validTimeTo"])
         if not x["icaoId"].startswith(IN) or end < DAY + dt.timedelta(hours=4): continue
         raw = x["rawTAF"]; v = [int(q) for q in re.findall(r"(?:^| )(\d{4})(?= |$)(?!Z)", re.sub(r"\d{4}/\d{4}", "", raw))]
